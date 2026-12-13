@@ -19,8 +19,13 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Prepare Android SDK
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
+          echo "Using $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -30,7 +35,7 @@ jobs:
       - name: Extract Cubert project
         run: |
           mkdir project
-          unzip Cubert_Android_Project_GitHubBuild.zip -d project
+          unzip -q Cubert_Android_Project_GitHubBuild.zip -d project
 
       - name: Build APK
         run: gradle -p project assembleDebug
